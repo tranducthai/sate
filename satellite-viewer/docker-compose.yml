@@ -1,0 +1,119 @@
+version: "3.9"
+
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend
+      - stac-fastapi
+      - titiler
+      - custom-api
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    environment:
+      - VITE_STAC_API=/stac
+      - VITE_TITILER_API=/tiles
+      - VITE_CUSTOM_API=/api
+      - VITE_WS_URL=ws://localhost/ws
+      - VITE_MAPTILER_KEY=${VITE_MAPTILER_KEY}
+    restart: unless-stopped
+
+  # Build từ pip — không dùng ghcr.io
+  stac-fastapi:
+    build: ./stac-fastapi
+    environment:
+      - POSTGRES_HOST=pgstac
+      - POSTGRES_DBNAME=stac
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASS=password
+      - POSTGRES_PORT=5432
+      - APP_HOST=0.0.0.0
+      - APP_PORT=8080
+    depends_on:
+      pgstac:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Build từ pip — không dùng ghcr.io
+  titiler:
+    build: ./titiler
+    environment:
+      - GDAL_CACHEMAX=512
+      - VSI_CACHE=TRUE
+      - CPL_VSIL_CURL_CACHE_SIZE=200000000
+      - TITILER_API_CACHECONTROL=public, max-age=3600
+      - AWS_NO_SIGN_REQUEST=YES
+    restart: unless-stopped
+
+  custom-api:
+    build: ./backend
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - POSTGRES_DSN=postgresql://postgres:password@pgstac:5432/stac
+    depends_on:
+      - pgstac
+      - redis
+      - rabbitmq
+    volumes:
+      - ./backend:/app
+      - ./ingestion:/ingestion
+    restart: unless-stopped
+
+  ai-worker:
+    build: ./backend
+    command: celery -A app.workers.ai_worker worker --loglevel=info -Q detection -c 1
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - TITILER_INTERNAL_URL=http://titiler:8000
+    depends_on:
+      - rabbitmq
+      - redis
+      - titiler
+    volumes:
+      - ./backend:/app
+    restart: unless-stopped
+
+  # postgres:15 từ Docker Hub + pypgstac migrate
+  pgstac:
+    build: ./pgstac
+    environment:
+      - POSTGRES_DB=stac
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - pgstac_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d stac"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "15672:15672"
+    environment:
+      - RABBITMQ_DEFAULT_USER=guest
+      - RABBITMQ_DEFAULT_PASS=guest
+    restart: unless-stopped
+
+volumes:
+  pgstac_data:
+  redis_data:

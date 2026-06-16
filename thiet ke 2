@@ -1,0 +1,162 @@
+iểu rồi. Tôi sẽ thiết kế toàn bộ hệ thống chi tiết nhất có thể — đủ để bạn cầm vào code luôn.Tôi sẽ đưa ra thiết kế chi tiết theo từng lớp — từ tổng quan kiến trúc, xuống từng service, API contract, database schema, đến kế hoạch 4 tuần. Đây là tài liệu thiết kế đầy đủ để cầm vào code.
+
+Phần 1 — Kiến trúc tổng thể
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.25s;
+    animation-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
+  }
+VvisualizeVvisualize show_widget
+Phần 2 — Cấu trúc thư mục & Docker Compose
+Toàn bộ project được đóng gói trong một repo duy nhất, chạy bằng docker-compose up.
+satellite-viewer/
+├── docker-compose.yml
+├── .env
+├── frontend/                  # React app
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── Map/           # MapLibre core
+│   │   │   ├── LayerPanel/    # Bật tắt layers
+│   │   │   ├── AOIToolbar/    # Vẽ, đo vùng
+│   │   │   ├── SearchBar/     # Geocoding
+│   │   │   ├── CompareView/   # Split-screen
+│   │   │   ├── TaskStatus/    # WebSocket panel
+│   │   │   └── AIOverlay/     # Detection results
+│   │   ├── hooks/
+│   │   │   ├── useMapLayers.js
+│   │   │   ├── useAOI.js
+│   │   │   ├── useWebSocket.js
+│   │   │   └── useDetection.js
+│   │   ├── services/
+│   │   │   ├── stacApi.js     # Gọi stac-fastapi
+│   │   │   ├── titilerApi.js  # Build tile URLs
+│   │   │   └── customApi.js   # AOI, AI endpoints
+│   │   └── store/             # Zustand state
+├── backend/
+│   ├── app/                   # Custom FastAPI
+│   │   ├── main.py
+│   │   ├── routers/
+│   │   │   ├── aoi.py         # AOI extract
+│   │   │   ├── detection.py   # Trigger AI job
+│   │   │   └── ws.py          # WebSocket endpoint
+│   │   ├── workers/
+│   │   │   └── ai_worker.py   # Celery task
+│   │   ├── models/
+│   │   │   └── yolo_satellite.py
+│   │   └── cache/
+│   │       └── redis_client.py
+├── ingestion/                 # Script nạp data vào PgSTAC
+│   └── ingest_sentinel2.py
+└── nginx/
+    └── nginx.conf
+
+Phần 3 — Docker Compose chi tiết
+yaml# docker-compose.yml
+version: "3.9"
+services:
+
+  nginx:
+    image: nginx:alpine
+    ports: ["80:80"]
+    volumes: ["./nginx/nginx.conf:/etc/nginx/nginx.conf"]
+    depends_on: [frontend, stac-fastapi, titiler, custom-api]
+
+  frontend:
+    build: ./frontend
+    environment:
+      - VITE_STAC_API=http://localhost/stac
+      - VITE_TITILER_API=http://localhost/tiles
+      - VITE_CUSTOM_API=http://localhost/api
+      - VITE_WS_URL=ws://localhost/ws
+
+  stac-fastapi:
+    image: ghcr.io/stac-utils/stac-fastapi-pgstac:latest
+    environment:
+      - POSTGRES_HOST=pgstac
+      - POSTGRES_DB=stac
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASS=password
+    depends_on: [pgstac]
+
+  titiler:
+    image: ghcr.io/developmentseed/titiler:latest
+    environment:
+      - GDAL_CACHEMAX=512
+      - VSI_CACHE=TRUE
+      - CPL_VSIL_CURL_CACHE_SIZE=200000000
+
+  custom-api:
+    build: ./backend
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - POSTGRES_DSN=postgresql://postgres:password@pgstac/stac
+    depends_on: [pgstac, redis, rabbitmq]
+
+  ai-worker:
+    build: ./backend
+    command: celery -A app.workers.ai_worker worker --loglevel=info
+    environment:
+      - RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/
+      - REDIS_URL=redis://redis:6379
+    depends_on: [rabbitmq, redis]
+
+  pgstac:
+    image: ghcr.io/stac-utils/pgstac:latest
+    environment:
+      - POSTGRES_DB=stac
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes: ["pgstac_data:/var/lib/postgresql/data"]
+
+  redis:
+    image: redis:7-alpine
+    volumes: ["redis_data:/data"]
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports: ["15672:15672"]  # Management UI
+
+volumes:
+  pgstac_data:
+  redis_data:
+
+Phần 4 — API Contract đầy đủ
+Đây là toàn bộ các endpoint mà frontend sẽ gọi:
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.25s;
+    animation-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
+  }
+VvisualizeVvisualize show_widget
+Phần 5 — Luồng xử lý AI Detection (quan trọng nhất)
+Đây là phần phức tạp nhất, cần thiết kế cẩn thận nhất.
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.25s;
+    animation-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
+  }
+VvisualizeVvisualize show_widget
+Phần 6 — Lựa chọn công nghệ cụ thể
+Mỗi lựa chọn đều có lý do rõ ràng, tránh over-engineer với 1 người làm:
+Thành phầnCông nghệLý do chọnMap libraryMapLibre GL JSWebGL, hỗ trợ vector tiles, free, API tương tự MapboxDraw tool@mapbox/maplibre-gl-drawPlugin chính thức, draw polygon/rectangle/circleCompare viewmaplibre-gl-comparePlugin 1 dòng config, swipe sliderState managementZustandNhẹ hơn Redux, đủ dùng cho 1 ngườiFrontend buildVite + ReactNhanh, ít configCustom APIFastAPI (Python)Async native, tự sinh docs, dùng chung Python với AITask queueCelery + RabbitMQChuẩn Python, dễ debugAI modelYOLOv8 (Ultralytics)Pre-trained, export ONNX, chạy CPU đượcCacheRedisĐơn giản, dùng làm cả pub/sub cho WebSocketGeocodingNominatim (OSM)Miễn phí, không cần API key
+
+Phần 7 — Kế hoạch 4 tuần (1 người)
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.25s;
+    animation-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
+  }
+VvisualizeVvisualize show_widget
+Phần 8 — Điểm quan trọng cần lưu ý
+Về AI model: Không cần train từ đầu. Dùng YOLOv8n (nano — nhẹ nhất) pretrained trên dataset vệ tinh như DOTA hoặc xView. Ultralytics cung cấp sẵn, chạy được trên CPU. Kết quả sẽ detect được xe, tàu thuyền, máy bay, tòa nhà.
+Về Sentinel-2 data: Không cần tự lưu trữ. Dùng catalog public của Element84 tại https://earth-search.aws.element84.com/v1 — đây là STAC API có sẵn hàng triệu ảnh, stac-fastapi của bạn chỉ cần proxy hoặc bạn gọi thẳng từ frontend.
+Rủi ro lớn nhất: Phần convert tọa độ pixel YOLO → lat/lng GeoJSON là phần dễ sai nhất. Cần tính toán cẩn thận dựa trên tile zoom level và bbox của AOI.
+Measure tool: Dùng Turf.js tính phía client, không cần gọi backend. Đơn giản và nhanh hơn nhiều.
+So sánh ảnh: Plugin maplibre-gl-compare setup chỉ ~10 dòng code. Đây là tính năng nhanh nhất để làm.
+
+Bạn muốn tôi đi sâu vào phần nào trước? Code mẫu cho từng phần, cấu hình Nginx, hoặc pipeline AI inference?Sonnet 4.6 Low

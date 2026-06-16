@@ -1,0 +1,31 @@
+Phân tích đề bài
+Tổng quan
+Đây là ứng dụng web hiển thị và phân tích ảnh vệ tinh, tích hợp stack mã nguồn mở chuyên biệt (TiTiler + PgSTAC + stac-fastapi) với giao diện React. Project chia làm 4 nhóm chức năng chính:
+
+Nhóm 1 — Bản đồ & Điều hướng (bắt buộc)
+
+Hiển thị đa layer: Sentinel-2, Google Map Tiles, OpenFreeMap
+Chuyển đổi/bật-tắt layers
+Tìm kiếm địa danh (Nominatim/Geocoding API) và tọa độ
+Reset vị trí bản đồ
+
+Nhóm 2 — Công cụ Tương tác (bắt buộc)
+
+AOI (Area of Interest): vẽ polygon/rectangle trên bản đồ để truy vấn ảnh theo thời gian
+Đo đạc: chu vi và diện tích vùng khoanh
+So sánh ảnh: split-view hoặc swipe giữa 2 thời điểm cùng khu vực
+
+Nhóm 3 — Kiến trúc & Hiệu năng (bắt buộc)
+Đây là phần kỹ thuật phức tạp nhất:
+
+RabbitMQ/Kafka: tác vụ nặng (AOI extract, AI inference) được đẩy vào queue thay vì xử lý đồng bộ trong request
+WebSocket/SSE: server push kết quả tác vụ nền về frontend thay vì client polling
+Redis: cache tiles + metadata tần suất cao
+
+Nhóm 4 — AI Detection (optional, nhưng được chấm)
+Object detection (xe, tàu...) từ ảnh vệ tinh, overlay kết quả lên bản đồ.
+
+Những điểm cần lưu ý kỹ
+Stack backend phức tạp: TiTiler là tile server chuyên biệt cho COG (Cloud-Optimized GeoTIFF), PgSTAC là schema PostgreSQL cho STAC catalog, stac-fastapi là REST API chuẩn STAC. Ba thứ này cần được cài đặt và kết nối đúng cách — nên dùng Docker Compose để quản lý.
+STAC standard: Sentinel-2 data từ AWS/Element84 đã có sẵn STAC catalog công khai (earth-search.aws.element84.com), bạn có thể dùng thẳng mà không cần tự ingest data.
+Deliverable: Ngoài demo chạy ổn định, cần có slide báo cáo + tài liệu thiết kế — nên chuẩn bị song song từ đầu.

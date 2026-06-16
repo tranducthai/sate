@@ -1,0 +1,559 @@
+[
+    {
+        "label": "json",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "json",
+        "description": "json",
+        "detail": "json",
+        "documentation": {}
+    },
+    {
+        "label": "redis.asyncio",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "redis.asyncio",
+        "description": "redis.asyncio",
+        "detail": "redis.asyncio",
+        "documentation": {}
+    },
+    {
+        "label": "redis",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "redis",
+        "description": "redis",
+        "detail": "redis",
+        "documentation": {}
+    },
+    {
+        "label": "settings",
+        "importPath": "app.config",
+        "description": "app.config",
+        "isExtraImport": true,
+        "detail": "app.config",
+        "documentation": {}
+    },
+    {
+        "label": "settings",
+        "importPath": "app.config",
+        "description": "app.config",
+        "isExtraImport": true,
+        "detail": "app.config",
+        "documentation": {}
+    },
+    {
+        "label": "settings",
+        "importPath": "app.config",
+        "description": "app.config",
+        "isExtraImport": true,
+        "detail": "app.config",
+        "documentation": {}
+    },
+    {
+        "label": "io",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "io",
+        "description": "io",
+        "detail": "io",
+        "documentation": {}
+    },
+    {
+        "label": "numpy",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "numpy",
+        "description": "numpy",
+        "detail": "numpy",
+        "documentation": {}
+    },
+    {
+        "label": "cv2",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "cv2",
+        "description": "cv2",
+        "detail": "cv2",
+        "documentation": {}
+    },
+    {
+        "label": "YOLO",
+        "importPath": "ultralytics",
+        "description": "ultralytics",
+        "isExtraImport": true,
+        "detail": "ultralytics",
+        "documentation": {}
+    },
+    {
+        "label": "uuid",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "uuid",
+        "description": "uuid",
+        "detail": "uuid",
+        "documentation": {}
+    },
+    {
+        "label": "httpx",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "httpx",
+        "description": "httpx",
+        "detail": "httpx",
+        "documentation": {}
+    },
+    {
+        "label": "APIRouter",
+        "importPath": "fastapi",
+        "description": "fastapi",
+        "isExtraImport": true,
+        "detail": "fastapi",
+        "documentation": {}
+    },
+    {
+        "label": "HTTPException",
+        "importPath": "fastapi",
+        "description": "fastapi",
+        "isExtraImport": true,
+        "detail": "fastapi",
+        "documentation": {}
+    },
+    {
+        "label": "APIRouter",
+        "importPath": "fastapi",
+        "description": "fastapi",
+        "isExtraImport": true,
+        "detail": "fastapi",
+        "documentation": {}
+    },
+    {
+        "label": "HTTPException",
+        "importPath": "fastapi",
+        "description": "fastapi",
+        "isExtraImport": true,
+        "detail": "fastapi",
+        "documentation": {}
+    },
+    {
+        "label": "APIRouter",
+        "importPath": "fastapi",
+        "description": "fastapi",
+        "isExtraImport": true,
+        "detail": "fastapi",
+        "documentation": {}
+    },
+    {
+        "label": "WebSocket",
+        "importPath": "fastapi",
+        "description": "fastapi",
+        "isExtraImport": true,
+        "detail": "fastapi",
+        "documentation": {}
+    },
+    {
+        "label": "WebSocketDisconnect",
+        "importPath": "fastapi",
+        "description": "fastapi",
+        "isExtraImport": true,
+        "detail": "fastapi",
+        "documentation": {}
+    },
+    {
+        "label": "FastAPI",
+        "importPath": "fastapi",
+        "description": "fastapi",
+        "isExtraImport": true,
+        "detail": "fastapi",
+        "documentation": {}
+    },
+    {
+        "label": "BaseModel",
+        "importPath": "pydantic",
+        "description": "pydantic",
+        "isExtraImport": true,
+        "detail": "pydantic",
+        "documentation": {}
+    },
+    {
+        "label": "BaseModel",
+        "importPath": "pydantic",
+        "description": "pydantic",
+        "isExtraImport": true,
+        "detail": "pydantic",
+        "documentation": {}
+    },
+    {
+        "label": "cache_get",
+        "importPath": "app.cache.redis_client",
+        "description": "app.cache.redis_client",
+        "isExtraImport": true,
+        "detail": "app.cache.redis_client",
+        "documentation": {}
+    },
+    {
+        "label": "cache_set",
+        "importPath": "app.cache.redis_client",
+        "description": "app.cache.redis_client",
+        "isExtraImport": true,
+        "detail": "app.cache.redis_client",
+        "documentation": {}
+    },
+    {
+        "label": "cache_get",
+        "importPath": "app.cache.redis_client",
+        "description": "app.cache.redis_client",
+        "isExtraImport": true,
+        "detail": "app.cache.redis_client",
+        "documentation": {}
+    },
+    {
+        "label": "cache_set",
+        "importPath": "app.cache.redis_client",
+        "description": "app.cache.redis_client",
+        "isExtraImport": true,
+        "detail": "app.cache.redis_client",
+        "documentation": {}
+    },
+    {
+        "label": "cache_get",
+        "importPath": "app.cache.redis_client",
+        "description": "app.cache.redis_client",
+        "isExtraImport": true,
+        "detail": "app.cache.redis_client",
+        "documentation": {}
+    },
+    {
+        "label": "run_detection",
+        "importPath": "app.workers.ai_worker",
+        "description": "app.workers.ai_worker",
+        "isExtraImport": true,
+        "detail": "app.workers.ai_worker",
+        "documentation": {}
+    },
+    {
+        "label": "asyncio",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "asyncio",
+        "description": "asyncio",
+        "detail": "asyncio",
+        "documentation": {}
+    },
+    {
+        "label": "Celery",
+        "importPath": "celery",
+        "description": "celery",
+        "isExtraImport": true,
+        "detail": "celery",
+        "documentation": {}
+    },
+    {
+        "label": "run_yolo",
+        "importPath": "app.models.yolo_runner",
+        "description": "app.models.yolo_runner",
+        "isExtraImport": true,
+        "detail": "app.models.yolo_runner",
+        "documentation": {}
+    },
+    {
+        "label": "pixels_to_geojson",
+        "importPath": "app.models.yolo_runner",
+        "description": "app.models.yolo_runner",
+        "isExtraImport": true,
+        "detail": "app.models.yolo_runner",
+        "documentation": {}
+    },
+    {
+        "label": "BaseSettings",
+        "importPath": "pydantic_settings",
+        "description": "pydantic_settings",
+        "isExtraImport": true,
+        "detail": "pydantic_settings",
+        "documentation": {}
+    },
+    {
+        "label": "CORSMiddleware",
+        "importPath": "fastapi.middleware.cors",
+        "description": "fastapi.middleware.cors",
+        "isExtraImport": true,
+        "detail": "fastapi.middleware.cors",
+        "documentation": {}
+    },
+    {
+        "label": "aoi",
+        "importPath": "app.routers",
+        "description": "app.routers",
+        "isExtraImport": true,
+        "detail": "app.routers",
+        "documentation": {}
+    },
+    {
+        "label": "detection",
+        "importPath": "app.routers",
+        "description": "app.routers",
+        "isExtraImport": true,
+        "detail": "app.routers",
+        "documentation": {}
+    },
+    {
+        "label": "ws",
+        "importPath": "app.routers",
+        "description": "app.routers",
+        "isExtraImport": true,
+        "detail": "app.routers",
+        "documentation": {}
+    },
+    {
+        "label": "argparse",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "argparse",
+        "description": "argparse",
+        "detail": "argparse",
+        "documentation": {}
+    },
+    {
+        "label": "os",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "os",
+        "description": "os",
+        "detail": "os",
+        "documentation": {}
+    },
+    {
+        "label": "subprocess",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "subprocess",
+        "description": "subprocess",
+        "detail": "subprocess",
+        "documentation": {}
+    },
+    {
+        "label": "tempfile",
+        "kind": 6,
+        "isExtraImport": true,
+        "importPath": "tempfile",
+        "description": "tempfile",
+        "detail": "tempfile",
+        "documentation": {}
+    },
+    {
+        "label": "get_sync_redis",
+        "kind": 2,
+        "importPath": "backend.app.cache.redis_client",
+        "description": "backend.app.cache.redis_client",
+        "peekOfCode": "def get_sync_redis() -> syncredis.Redis:\n    global _sync_client\n    if _sync_client is None:\n        _sync_client = syncredis.from_url(settings.redis_url, decode_responses=True)\n    return _sync_client\nasync def get_async_redis() -> aioredis.Redis:\n    global _async_pool\n    if _async_pool is None:\n        _async_pool = aioredis.from_url(settings.redis_url, decode_responses=True)\n    return _async_pool",
+        "detail": "backend.app.cache.redis_client",
+        "documentation": {}
+    },
+    {
+        "label": "run_yolo",
+        "kind": 2,
+        "importPath": "backend.app.models.yolo_runner",
+        "description": "backend.app.models.yolo_runner",
+        "peekOfCode": "def run_yolo(tile_bytes: bytes, conf_threshold: float = 0.35) -> list[dict]:\n    arr = np.frombuffer(tile_bytes, dtype=np.uint8)\n    img = cv2.imdecode(arr, cv2.IMREAD_COLOR)\n    if img is None:\n        return []\n    model = _get_model()\n    results = model(img, conf=conf_threshold, verbose=False)[0]\n    detections = []\n    for box in results.boxes:\n        x1, y1, x2, y2 = box.xyxy[0].tolist()",
+        "detail": "backend.app.models.yolo_runner",
+        "documentation": {}
+    },
+    {
+        "label": "pixels_to_geojson",
+        "kind": 2,
+        "importPath": "backend.app.models.yolo_runner",
+        "description": "backend.app.models.yolo_runner",
+        "peekOfCode": "def pixels_to_geojson(\n    detections: list[dict],\n    bbox: list[float],\n    img_w: int,\n    img_h: int,\n) -> dict:\n    west, south, east, north = bbox\n    lng_range = east - west\n    lat_range = north - south\n    def px_to_lng(x: float) -> float:",
+        "detail": "backend.app.models.yolo_runner",
+        "documentation": {}
+    },
+    {
+        "label": "CLASS_NAMES",
+        "kind": 5,
+        "importPath": "backend.app.models.yolo_runner",
+        "description": "backend.app.models.yolo_runner",
+        "peekOfCode": "CLASS_NAMES = {\n    0: \"plane\", 1: \"ship\", 2: \"storage-tank\", 3: \"baseball-diamond\",\n    4: \"tennis-court\", 5: \"basketball-court\", 6: \"ground-track-field\",\n    7: \"harbor\", 8: \"bridge\", 9: \"large-vehicle\", 10: \"small-vehicle\",\n    11: \"helicopter\", 12: \"roundabout\", 13: \"soccer-ball-field\", 14: \"swimming-pool\",\n}\n_model: YOLO | None = None\ndef _get_model() -> YOLO:\n    global _model\n    if _model is None:",
+        "detail": "backend.app.models.yolo_runner",
+        "documentation": {}
+    },
+    {
+        "label": "AOIQueryRequest",
+        "kind": 6,
+        "importPath": "backend.app.routers.aoi",
+        "description": "backend.app.routers.aoi",
+        "peekOfCode": "class AOIQueryRequest(BaseModel):\n    bbox: list[float]           # [west, south, east, north]\n    datetime: str               # \"2024-01-01/2024-03-01\"\n    collection: str = \"sentinel-2-l2a\"\n    cloud_cover_max: int = 20\n    limit: int = 10\n@router.post(\"/aoi/query\")\nasync def query_aoi(req: AOIQueryRequest):\n    cache_key = f\"stac:{req.collection}:{':'.join(map(str, req.bbox))}:{req.datetime}\"\n    cached = await cache_get(cache_key)",
+        "detail": "backend.app.routers.aoi",
+        "documentation": {}
+    },
+    {
+        "label": "router",
+        "kind": 5,
+        "importPath": "backend.app.routers.aoi",
+        "description": "backend.app.routers.aoi",
+        "peekOfCode": "router = APIRouter(tags=[\"AOI\"])\nELEMENT84_STAC = \"https://earth-search.aws.element84.com/v1\"\nclass AOIQueryRequest(BaseModel):\n    bbox: list[float]           # [west, south, east, north]\n    datetime: str               # \"2024-01-01/2024-03-01\"\n    collection: str = \"sentinel-2-l2a\"\n    cloud_cover_max: int = 20\n    limit: int = 10\n@router.post(\"/aoi/query\")\nasync def query_aoi(req: AOIQueryRequest):",
+        "detail": "backend.app.routers.aoi",
+        "documentation": {}
+    },
+    {
+        "label": "ELEMENT84_STAC",
+        "kind": 5,
+        "importPath": "backend.app.routers.aoi",
+        "description": "backend.app.routers.aoi",
+        "peekOfCode": "ELEMENT84_STAC = \"https://earth-search.aws.element84.com/v1\"\nclass AOIQueryRequest(BaseModel):\n    bbox: list[float]           # [west, south, east, north]\n    datetime: str               # \"2024-01-01/2024-03-01\"\n    collection: str = \"sentinel-2-l2a\"\n    cloud_cover_max: int = 20\n    limit: int = 10\n@router.post(\"/aoi/query\")\nasync def query_aoi(req: AOIQueryRequest):\n    cache_key = f\"stac:{req.collection}:{':'.join(map(str, req.bbox))}:{req.datetime}\"",
+        "detail": "backend.app.routers.aoi",
+        "documentation": {}
+    },
+    {
+        "label": "DetectionRequest",
+        "kind": 6,
+        "importPath": "backend.app.routers.detection",
+        "description": "backend.app.routers.detection",
+        "peekOfCode": "class DetectionRequest(BaseModel):\n    cog_url: str                # S3 URL of the COG asset (e.g. B04.tif or TCI.tif)\n    bbox: list[float]           # [west, south, east, north]\n    bands: list[int] = [1, 2, 3]\n@router.post(\"/detection/run\")\nasync def trigger_detection(req: DetectionRequest):\n    task_id = str(uuid.uuid4())\n    await cache_set(f\"status:{task_id}\", {\"status\": \"queued\"}, ttl=3600)\n    run_detection.apply_async(\n        args=[task_id, req.cog_url, req.bbox],",
+        "detail": "backend.app.routers.detection",
+        "documentation": {}
+    },
+    {
+        "label": "router",
+        "kind": 5,
+        "importPath": "backend.app.routers.detection",
+        "description": "backend.app.routers.detection",
+        "peekOfCode": "router = APIRouter(tags=[\"Detection\"])\nclass DetectionRequest(BaseModel):\n    cog_url: str                # S3 URL of the COG asset (e.g. B04.tif or TCI.tif)\n    bbox: list[float]           # [west, south, east, north]\n    bands: list[int] = [1, 2, 3]\n@router.post(\"/detection/run\")\nasync def trigger_detection(req: DetectionRequest):\n    task_id = str(uuid.uuid4())\n    await cache_set(f\"status:{task_id}\", {\"status\": \"queued\"}, ttl=3600)\n    run_detection.apply_async(",
+        "detail": "backend.app.routers.detection",
+        "documentation": {}
+    },
+    {
+        "label": "router",
+        "kind": 5,
+        "importPath": "backend.app.routers.ws",
+        "description": "backend.app.routers.ws",
+        "peekOfCode": "router = APIRouter(tags=[\"WebSocket\"])\n@router.websocket(\"/ws/{task_id}\")\nasync def websocket_task(websocket: WebSocket, task_id: str):\n    await websocket.accept()\n    # Send current status immediately if task already done\n    cached = await cache_get(f\"result:{task_id}\")\n    if cached:\n        await websocket.send_json({\"event\": \"done\", \"result\": cached})\n        await websocket.close()\n        return",
+        "detail": "backend.app.routers.ws",
+        "documentation": {}
+    },
+    {
+        "label": "run_detection",
+        "kind": 2,
+        "importPath": "backend.app.workers.ai_worker",
+        "description": "backend.app.workers.ai_worker",
+        "peekOfCode": "def run_detection(self, task_id: str, cog_url: str, bbox: list[float]):\n    try:\n        _set_status(task_id, {\"status\": \"running\", \"percent\": 0})\n        _publish(task_id, {\"event\": \"progress\", \"percent\": 5, \"message\": \"Fetching tile...\"})\n        # Build TiTiler preview URL (640x640 RGB PNG)\n        tile_url = (\n            f\"{settings.titiler_internal_url}/cog/preview.png\"\n            f\"?url={cog_url}&width=640&height=640&bidx=1&bidx=2&bidx=3\"\n        )\n        resp = httpx.get(tile_url, timeout=60)",
+        "detail": "backend.app.workers.ai_worker",
+        "documentation": {}
+    },
+    {
+        "label": "celery_app",
+        "kind": 5,
+        "importPath": "backend.app.workers.ai_worker",
+        "description": "backend.app.workers.ai_worker",
+        "peekOfCode": "celery_app = Celery(\n    \"ai_worker\",\n    broker=settings.rabbitmq_url,\n    backend=f\"redis://{settings.redis_url.split('://')[-1]}\",\n)\ncelery_app.conf.update(\n    task_serializer=\"json\",\n    result_serializer=\"json\",\n    accept_content=[\"json\"],\n    timezone=\"UTC\",",
+        "detail": "backend.app.workers.ai_worker",
+        "documentation": {}
+    },
+    {
+        "label": "r",
+        "kind": 5,
+        "importPath": "backend.app.workers.ai_worker",
+        "description": "backend.app.workers.ai_worker",
+        "peekOfCode": "r = redis.from_url(settings.redis_url, decode_responses=True)\ndef _publish(task_id: str, data: dict):\n    r.publish(f\"task:{task_id}\", json.dumps(data))\ndef _set_status(task_id: str, status: dict, ttl: int = 3600):\n    r.setex(f\"status:{task_id}\", ttl, json.dumps(status))\n@celery_app.task(bind=True, name=\"run_detection\", queue=\"detection\")\ndef run_detection(self, task_id: str, cog_url: str, bbox: list[float]):\n    try:\n        _set_status(task_id, {\"status\": \"running\", \"percent\": 0})\n        _publish(task_id, {\"event\": \"progress\", \"percent\": 5, \"message\": \"Fetching tile...\"})",
+        "detail": "backend.app.workers.ai_worker",
+        "documentation": {}
+    },
+    {
+        "label": "Settings",
+        "kind": 6,
+        "importPath": "backend.app.config",
+        "description": "backend.app.config",
+        "peekOfCode": "class Settings(BaseSettings):\n    redis_url: str = \"redis://localhost:6379\"\n    rabbitmq_url: str = \"amqp://guest:guest@localhost:5672/\"\n    postgres_dsn: str = \"postgresql://postgres:password@localhost:5432/stac\"\n    titiler_internal_url: str = \"http://localhost:8000\"\n    class Config:\n        env_file = \".env\"\nsettings = Settings()",
+        "detail": "backend.app.config",
+        "documentation": {}
+    },
+    {
+        "label": "settings",
+        "kind": 5,
+        "importPath": "backend.app.config",
+        "description": "backend.app.config",
+        "peekOfCode": "settings = Settings()",
+        "detail": "backend.app.config",
+        "documentation": {}
+    },
+    {
+        "label": "health",
+        "kind": 2,
+        "importPath": "backend.app.main",
+        "description": "backend.app.main",
+        "peekOfCode": "def health():\n    return {\"status\": \"ok\"}",
+        "detail": "backend.app.main",
+        "documentation": {}
+    },
+    {
+        "label": "app",
+        "kind": 5,
+        "importPath": "backend.app.main",
+        "description": "backend.app.main",
+        "peekOfCode": "app = FastAPI(title=\"Satellite Viewer API\", version=\"1.0.0\")\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"*\"],\n    allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\napp.include_router(aoi.router, prefix=\"/api\")\napp.include_router(detection.router, prefix=\"/api\")",
+        "detail": "backend.app.main",
+        "documentation": {}
+    },
+    {
+        "label": "fetch_collection",
+        "kind": 2,
+        "importPath": "ingestion.ingest_sentinel2",
+        "description": "ingestion.ingest_sentinel2",
+        "peekOfCode": "def fetch_collection() -> dict:\n    resp = httpx.get(f\"{ELEMENT84}/collections/sentinel-2-l2a\", timeout=30)\n    resp.raise_for_status()\n    return resp.json()\ndef fetch_items(bbox: list, datetime: str, limit: int) -> list:\n    payload = {\n        \"collections\": [\"sentinel-2-l2a\"],\n        \"bbox\": bbox,\n        \"datetime\": datetime,\n        \"filter-lang\": \"cql2-json\",",
+        "detail": "ingestion.ingest_sentinel2",
+        "documentation": {}
+    },
+    {
+        "label": "fetch_items",
+        "kind": 2,
+        "importPath": "ingestion.ingest_sentinel2",
+        "description": "ingestion.ingest_sentinel2",
+        "peekOfCode": "def fetch_items(bbox: list, datetime: str, limit: int) -> list:\n    payload = {\n        \"collections\": [\"sentinel-2-l2a\"],\n        \"bbox\": bbox,\n        \"datetime\": datetime,\n        \"filter-lang\": \"cql2-json\",\n        \"filter\": {\n            \"op\": \"lte\",\n            \"args\": [{\"property\": \"eo:cloud_cover\"}, 30],\n        },",
+        "detail": "ingestion.ingest_sentinel2",
+        "documentation": {}
+    },
+    {
+        "label": "pypgstac_migrate",
+        "kind": 2,
+        "importPath": "ingestion.ingest_sentinel2",
+        "description": "ingestion.ingest_sentinel2",
+        "peekOfCode": "def pypgstac_migrate(dsn: str):\n    result = subprocess.run(\n        [\"pypgstac\", \"migrate\", \"--dsn\", dsn],\n        capture_output=True, text=True,\n    )\n    if result.returncode != 0:\n        raise RuntimeError(f\"pypgstac migrate failed:\\n{result.stderr}\")\n    print(result.stdout or \"Migration OK\")\ndef pypgstac_load(file_path: str, table: str, dsn: str):\n    result = subprocess.run(",
+        "detail": "ingestion.ingest_sentinel2",
+        "documentation": {}
+    },
+    {
+        "label": "pypgstac_load",
+        "kind": 2,
+        "importPath": "ingestion.ingest_sentinel2",
+        "description": "ingestion.ingest_sentinel2",
+        "peekOfCode": "def pypgstac_load(file_path: str, table: str, dsn: str):\n    result = subprocess.run(\n        [\"pypgstac\", \"load\", table, file_path, \"--dsn\", dsn, \"--method\", \"upsert\"],\n        capture_output=True, text=True,\n    )\n    if result.returncode != 0:\n        raise RuntimeError(f\"pypgstac load failed:\\n{result.stderr}\")\n    print(result.stdout or f\"Loaded {table} OK\")\ndef main():\n    parser = argparse.ArgumentParser()",
+        "detail": "ingestion.ingest_sentinel2",
+        "documentation": {}
+    },
+    {
+        "label": "main",
+        "kind": 2,
+        "importPath": "ingestion.ingest_sentinel2",
+        "description": "ingestion.ingest_sentinel2",
+        "peekOfCode": "def main():\n    parser = argparse.ArgumentParser()\n    parser.add_argument(\"--bbox\", nargs=4, type=float,\n                        default=[105.5, 20.5, 106.5, 21.5],\n                        metavar=(\"WEST\", \"SOUTH\", \"EAST\", \"NORTH\"))\n    parser.add_argument(\"--datetime\", default=\"2024-01-01T00:00:00Z/2024-12-31T23:59:59Z\")\n    parser.add_argument(\"--limit\", type=int, default=50)\n    parser.add_argument(\"--dsn\", default=PG_DSN)\n    args = parser.parse_args()\n    print(\"Running pypgstac migrate...\")",
+        "detail": "ingestion.ingest_sentinel2",
+        "documentation": {}
+    },
+    {
+        "label": "ELEMENT84",
+        "kind": 5,
+        "importPath": "ingestion.ingest_sentinel2",
+        "description": "ingestion.ingest_sentinel2",
+        "peekOfCode": "ELEMENT84 = \"https://earth-search.aws.element84.com/v1\"\nPG_DSN = os.getenv(\"POSTGRES_DSN\", \"postgresql://postgres:password@pgstac:5432/stac\")\ndef fetch_collection() -> dict:\n    resp = httpx.get(f\"{ELEMENT84}/collections/sentinel-2-l2a\", timeout=30)\n    resp.raise_for_status()\n    return resp.json()\ndef fetch_items(bbox: list, datetime: str, limit: int) -> list:\n    payload = {\n        \"collections\": [\"sentinel-2-l2a\"],\n        \"bbox\": bbox,",
+        "detail": "ingestion.ingest_sentinel2",
+        "documentation": {}
+    },
+    {
+        "label": "PG_DSN",
+        "kind": 5,
+        "importPath": "ingestion.ingest_sentinel2",
+        "description": "ingestion.ingest_sentinel2",
+        "peekOfCode": "PG_DSN = os.getenv(\"POSTGRES_DSN\", \"postgresql://postgres:password@pgstac:5432/stac\")\ndef fetch_collection() -> dict:\n    resp = httpx.get(f\"{ELEMENT84}/collections/sentinel-2-l2a\", timeout=30)\n    resp.raise_for_status()\n    return resp.json()\ndef fetch_items(bbox: list, datetime: str, limit: int) -> list:\n    payload = {\n        \"collections\": [\"sentinel-2-l2a\"],\n        \"bbox\": bbox,\n        \"datetime\": datetime,",
+        "detail": "ingestion.ingest_sentinel2",
+        "documentation": {}
+    }
+]
