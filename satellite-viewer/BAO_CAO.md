@@ -1,7 +1,7 @@
 # Báo Cáo Hệ Thống Satellite Viewer
 
-**Ngày:** 30/06/2026  
-**Tác giả:** Trần Đức Thái  
+**Ngày:** 30/06/2026
+**Tác giả:** Trần Đức Thái
 **Phiên bản:** 1.0
 
 ---
@@ -33,12 +33,12 @@ graph TB
     end
 
     subgraph Backend["Custom API (FastAPI :8000)"]
-        AOI[/api/aoi/query]
-        DET[/api/detection/run]
-        NDVI_EP[/api/ndvi/compute]
-        WS_EP[/ws/{task_id}]
-        STAC_P[/api/stac/*]
-        PROXY[/api/proxy/*]
+        AOI["/api/aoi/query"]
+        DET["/api/detection/run"]
+        NDVI_EP["/api/ndvi/compute"]
+        WS_EP["/ws/task_id"]
+        STAC_P["/api/stac/*"]
+        PROXY["/api/proxy/*"]
     end
 
     subgraph Workers["AI Worker (Celery)"]
@@ -99,18 +99,18 @@ graph TB
 
 ### 3.1 Stack Công Nghệ
 
-| Tầng | Công nghệ | Mục đích |
-|------|-----------|----------|
-| Frontend | React 18 + MapLibre GL | Giao diện bản đồ tương tác |
-| API Gateway | Nginx | Reverse proxy, routing |
-| Backend API | FastAPI (Python 3.11) | REST API + WebSocket |
-| AI Worker | Celery + YOLOv8s OBB | Xử lý tác vụ AI bất đồng bộ |
-| Tile Server | TiTiler | Phục vụ COG tiles động |
-| STAC Catalog | stac-fastapi + PgSTAC | Quản lý metadata ảnh vệ tinh |
-| Database | PostgreSQL 15 | Lưu trữ STAC items |
-| Message Queue | RabbitMQ 3 | Điều phối tác vụ AI |
-| Cache | Redis 7 | Cache kết quả + Pub/Sub real-time |
-| Dữ liệu nguồn | Sentinel-2 L2A (AWS) | Ảnh vệ tinh quang học |
+| Tầng            | Công nghệ            | Mục đích                         |
+| ---------------- | ---------------------- | ----------------------------------- |
+| Frontend         | React 18 + MapLibre GL | Giao diện bản đồ tương tác   |
+| API Gateway      | Nginx                  | Reverse proxy, routing              |
+| Backend API      | FastAPI (Python 3.11)  | REST API + WebSocket                |
+| AI Worker        | Celery + YOLOv8s OBB   | Xử lý tác vụ AI bất đồng bộ |
+| Tile Server      | TiTiler                | Phục vụ COG tiles động          |
+| STAC Catalog     | stac-fastapi + PgSTAC  | Quản lý metadata ảnh vệ tinh    |
+| Database         | PostgreSQL 15          | Lưu trữ STAC items                |
+| Message Queue    | RabbitMQ 3             | Điều phối tác vụ AI            |
+| Cache            | Redis 7                | Cache kết quả + Pub/Sub real-time |
+| Dữ liệu nguồn | Sentinel-2 L2A (AWS)   | Ảnh vệ tinh quang học            |
 
 ### 3.2 Cấu Trúc Thư Mục
 
@@ -148,7 +148,7 @@ sequenceDiagram
     User->>FE: Vẽ AOI + chọn khoảng thời gian
     FE->>API: POST /api/aoi/query {bbox, datetime, cloud_cover_max}
     API->>Cache: Kiểm tra cache (cache key theo bbox + datetime)
-    
+  
     alt Cache hit
         Cache-->>API: Trả dữ liệu đã cache
     else Cache miss
@@ -156,7 +156,7 @@ sequenceDiagram
         E84-->>API: STAC FeatureCollection
         API->>Cache: Lưu cache TTL=600s
     end
-    
+  
     API-->>FE: Danh sách STAC items
     FE->>User: Hiển thị ảnh lên bản đồ (TiTiler tiles)
 ```
@@ -238,39 +238,39 @@ sequenceDiagram
 
 ### 5.1 Thông Số Mô Hình
 
-| Tham số | Giá trị |
-|---------|---------|
-| Mô hình | YOLOv8s OBB (Oriented Bounding Box) |
-| Dataset huấn luyện | DOTA-v1.5 (aerial imagery) |
-| Kích thước ảnh đầu vào | 640 × 640 px |
-| Ngưỡng confidence | ≥ 0.20 |
-| Tiền xử lý | CLAHE (clipLimit=2.0, grid=8×8) |
-| Output | GeoJSON FeatureCollection |
+| Tham số                      | Giá trị                           |
+| ----------------------------- | ----------------------------------- |
+| Mô hình                     | YOLOv8s OBB (Oriented Bounding Box) |
+| Dataset huấn luyện          | DOTA-v1.5 (aerial imagery)          |
+| Kích thước ảnh đầu vào | 640 × 640 px                       |
+| Ngưỡng confidence           | ≥ 0.20                             |
+| Tiền xử lý                 | CLAHE (clipLimit=2.0, grid=8×8)    |
+| Output                        | GeoJSON FeatureCollection           |
 
 ### 5.2 Danh Sách Lớp Đối Tượng (15 classes)
 
 ```mermaid
 mindmap
-  root((YOLOv8s OBB\n15 Classes))
-    Phương tiện
+  root((YOLOv8s OBB))
+    Phuong tien
       plane
       helicopter
       small-vehicle
       large-vehicle
-    Công trình thể thao
+    The thao
       baseball-diamond
       tennis-court
       basketball-court
       ground-track-field
       soccer-ball-field
-    Hạ tầng
+    Ha tang
       bridge
       roundabout
       harbor
-    Cơ sở vật chất
+    Co so vat chat
       storage-tank
       swimming-pool
-    Hàng hải
+    Hang hai
       ship
 ```
 
@@ -325,25 +325,23 @@ flowchart TB
 
 ### 7.2 Các Panel Chức Năng
 
-| Panel | Chức năng |
-|-------|-----------|
-| **SearchBar** | Tìm kiếm địa danh, geocoding |
-| **LayerPanel** | Bật/tắt lớp bản đồ (vệ tinh, địa hình, NDVI…) |
-| **AOIToolbar** | Vẽ vùng AOI, tính diện tích/chu vi, truy vấn STAC, chạy AI |
-| **TaskStatus** | Theo dõi tiến trình tác vụ AI real-time qua WebSocket |
-| **AIOverlay** | Vẽ kết quả phát hiện đối tượng lên bản đồ (polygon màu theo class) |
+| Panel                | Chức năng                                                                      |
+| -------------------- | -------------------------------------------------------------------------------- |
+| **SearchBar**  | Tìm kiếm địa danh, geocoding                                                 |
+| **LayerPanel** | Bật/tắt lớp bản đồ (vệ tinh, địa hình, NDVI…)                         |
+| **AOIToolbar** | Vẽ vùng AOI, tính diện tích/chu vi, truy vấn STAC, chạy AI                |
+| **TaskStatus** | Theo dõi tiến trình tác vụ AI real-time qua WebSocket                       |
+| **AIOverlay**  | Vẽ kết quả phát hiện đối tượng lên bản đồ (polygon màu theo class) |
 
 ### 7.3 Màu Sắc Hiển Thị Đối Tượng
 
-```mermaid
-%%{init: {'theme': 'base'}}%%
-pie title Phân loại màu sắc đối tượng AI
-    "Máy bay (đỏ #e53935)" : 15
-    "Xe nhỏ (xanh lá #43a047)" : 20
-    "Xe lớn (cam #fb8c00)" : 18
-    "Tàu thủy (xanh dương #1e88e5)" : 12
-    "Khác (vàng #fdd835)" : 35
-```
+| Class | Màu hiển thị | Hex |
+|-------|-------------|-----|
+| plane, airplane | Đỏ | `#e53935` |
+| small-vehicle, car | Xanh lá | `#43a047` |
+| large-vehicle, truck | Cam | `#fb8c00` |
+| ship, boat | Xanh dương | `#1e88e5` |
+| Còn lại | Vàng | `#fdd835` |
 
 ---
 
@@ -375,12 +373,12 @@ graph LR
 
 ### 8.2 Cấu Hình Redis
 
-| Tham số | Giá trị |
-|---------|---------|
-| Max memory | 256 MB |
-| Eviction policy | `allkeys-lru` |
-| Cache TTL (STAC) | 600 giây |
-| Cache TTL (task) | 3600 giây |
+| Tham số         | Giá trị       |
+| ---------------- | --------------- |
+| Max memory       | 256 MB          |
+| Eviction policy  | `allkeys-lru` |
+| Cache TTL (STAC) | 600 giây       |
+| Cache TTL (task) | 3600 giây      |
 
 ---
 
@@ -388,16 +386,16 @@ graph LR
 
 ### Custom API (`/api`)
 
-| Method | Endpoint | Mô tả |
-|--------|----------|-------|
-| `POST` | `/api/aoi/query` | Tìm kiếm ảnh Sentinel-2 theo AOI |
-| `POST` | `/api/detection/run` | Chạy AI detection từ COG URL |
-| `POST` | `/api/detection/run-from-image` | Chạy AI detection từ ảnh upload |
-| `GET` | `/api/detection/{task_id}/result` | Lấy kết quả detection |
-| `POST` | `/api/ndvi/compute` | Tính NDVI cho chuỗi ảnh |
-| `GET` | `/api/tasks/{task_id}` | Kiểm tra trạng thái tác vụ |
-| `WS` | `/ws/{task_id}` | WebSocket real-time progress |
-| `GET` | `/api/health` | Health check |
+| Method   | Endpoint                            | Mô tả                             |
+| -------- | ----------------------------------- | ----------------------------------- |
+| `POST` | `/api/aoi/query`                  | Tìm kiếm ảnh Sentinel-2 theo AOI |
+| `POST` | `/api/detection/run`              | Chạy AI detection từ COG URL      |
+| `POST` | `/api/detection/run-from-image`   | Chạy AI detection từ ảnh upload  |
+| `GET`  | `/api/detection/{task_id}/result` | Lấy kết quả detection            |
+| `POST` | `/api/ndvi/compute`               | Tính NDVI cho chuỗi ảnh          |
+| `GET`  | `/api/tasks/{task_id}`            | Kiểm tra trạng thái tác vụ     |
+| `WS`   | `/ws/{task_id}`                   | WebSocket real-time progress        |
+| `GET`  | `/api/health`                     | Health check                        |
 
 ---
 
@@ -405,13 +403,13 @@ graph LR
 
 ### 10.1 Đã Hoàn Thành
 
-- [x] Hiển thị ảnh vệ tinh Sentinel-2 trên bản đồ tương tác
-- [x] Tìm kiếm ảnh theo vùng địa lý (AOI) và thời gian
-- [x] Phân tích chỉ số NDVI theo chuỗi thời gian
-- [x] Phát hiện đối tượng AI với YOLOv8s OBB (15 lớp)
-- [x] Cập nhật trạng thái real-time qua WebSocket + Redis Pub/Sub
-- [x] Pipeline Docker Compose đầy đủ (8 services)
-- [x] Script nạp dữ liệu Sentinel-2 từ Element84
+- [X] Hiển thị ảnh vệ tinh Sentinel-2 trên bản đồ tương tác
+- [X] Tìm kiếm ảnh theo vùng địa lý (AOI) và thời gian
+- [X] Phân tích chỉ số NDVI theo chuỗi thời gian
+- [X] Phát hiện đối tượng AI với YOLOv8s OBB (15 lớp)
+- [X] Cập nhật trạng thái real-time qua WebSocket + Redis Pub/Sub
+- [X] Pipeline Docker Compose đầy đủ (8 services)
+- [X] Script nạp dữ liệu Sentinel-2 từ Element84
 
 ### 10.2 Hướng Phát Triển
 
