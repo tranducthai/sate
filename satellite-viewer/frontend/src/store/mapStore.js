@@ -6,7 +6,7 @@ const useMapStore = create((set, get) => ({
   setMap: (map) => set({ mapRef: map }),
 
   // Active base layer
-  baseLayer: "carto_light",
+  baseLayer: "default",
   setBaseLayer: (baseLayer) => set({ baseLayer }),
 
   // Satellite imagery layers (toggled on/off)
@@ -25,6 +25,10 @@ const useMapStore = create((set, get) => ({
   // Draw mode
   drawMode: false,
   setDrawMode: (drawMode) => set({ drawMode }),
+
+  // Active draw shape: "polygon" | "rectangle" | "circle"
+  drawShape: "polygon",
+  setDrawShape: (drawShape) => set({ drawShape }),
 
   // Current AOI GeoJSON (drawn polygon/rectangle)
   aoi: null,

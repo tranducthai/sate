@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import aoi, detection, ws
+from app.routers import aoi, detection, ws, stac, proxy, ndvi
 
 app = FastAPI(title="Satellite Viewer API", version="1.0.0")
 
@@ -15,6 +15,9 @@ app.add_middleware(
 
 app.include_router(aoi.router, prefix="/api")
 app.include_router(detection.router, prefix="/api")
+app.include_router(stac.router, prefix="/api")
+app.include_router(proxy.router, prefix="/api")
+app.include_router(ndvi.router, prefix="/api")
 app.include_router(ws.router)
 
 

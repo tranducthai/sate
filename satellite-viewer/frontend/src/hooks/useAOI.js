@@ -2,12 +2,11 @@ import { useCallback, useRef } from "react";
 import * as turf from "@turf/turf";
 import useMapStore from "../store/mapStore";
 
-const SOURCE_ID = "aoi-draw";
+const SOURCE_ID  = "aoi-draw";
 const FILL_LAYER = "aoi-fill";
 const LINE_LAYER = "aoi-line";
 const POINT_LAYER = "aoi-points";
 
-// Đọc map trực tiếp từ store mỗi lần gọi — tránh stale closure
 const getMap = () => useMapStore.getState().mapRef;
 
 function ensureSources(map) {
@@ -48,11 +47,12 @@ function setSourceData(map, features) {
   if (src) src.setData({ type: "FeatureCollection", features });
 }
 
-function updatePreview(map, points) {
-  const features = [];
-  points.forEach((p) =>
-    features.push({ type: "Feature", geometry: { type: "Point", coordinates: p } })
-  );
+// Polygon live preview: points + line/polygon outline
+function updatePolygonPreview(map, points) {
+  const features = points.map((p) => ({
+    type: "Feature",
+    geometry: { type: "Point", coordinates: p },
+  }));
   if (points.length >= 3) {
     features.push({
       type: "Feature",
@@ -68,53 +68,137 @@ function updatePreview(map, points) {
 }
 
 export default function useAOI() {
-  const { setAoi, setDrawMode } = useMapStore();
-  const tempPoints = useRef([]);
+  const { setAoi, setDrawMode, setDrawShape } = useMapStore();
+  const tempPoints = useRef([]);  // polygon vertices
+  const dragStart  = useRef(null); // rectangle / circle drag origin
 
-  const startDraw = useCallback(() => {
+  // ── startDraw ──────────────────────────────────────────────────────────────
+  const startDraw = useCallback((shape = "polygon") => {
     const map = getMap();
     if (!map) return;
     tempPoints.current = [];
+    dragStart.current  = null;
     if (map.isStyleLoaded()) ensureSources(map);
     else map.once("style.load", () => ensureSources(map));
     setSourceData(map, []);
     map.getCanvas().style.cursor = "crosshair";
+    setDrawShape(shape);
     setDrawMode(true);
-  }, [setDrawMode]);
+  }, [setDrawMode, setDrawShape]);
 
+  // ── Polygon: add point on click ────────────────────────────────────────────
   const addPoint = useCallback((lngLat) => {
     const map = getMap();
     if (!map) return;
     ensureSources(map);
     tempPoints.current = [...tempPoints.current, [lngLat.lng, lngLat.lat]];
-    updatePreview(map, tempPoints.current);
+    updatePolygonPreview(map, tempPoints.current);
   }, []);
 
+  // ── Polygon: finish on dblclick ────────────────────────────────────────────
   const finishDraw = useCallback(() => {
     const map = getMap();
     const pts = tempPoints.current;
     if (!map || pts.length < 3) return;
 
-    const ring = [...pts, pts[0]];
-    const feature = { type: "Feature", geometry: { type: "Polygon", coordinates: [ring] } };
+    const ring    = [...pts, pts[0]];
+    const feature = {
+      type: "Feature",
+      properties: { shapeType: "polygon" },
+      geometry: { type: "Polygon", coordinates: [ring] },
+    };
     const bbox = turf.bbox(feature);
 
     setSourceData(map, [feature]);
     map.getCanvas().style.cursor = "";
     setDrawMode(false);
     tempPoints.current = [];
-    setAoi({ feature, bbox });
+    setAoi({ feature, bbox, shapeType: "polygon" });
   }, [setDrawMode, setAoi]);
 
+  // ── Rectangle / Circle: drag start ────────────────────────────────────────
+  const startDrag = useCallback((lngLat) => {
+    dragStart.current = [lngLat.lng, lngLat.lat];
+  }, []);
+
+  // ── Rectangle / Circle: drag update (live preview) ────────────────────────
+  const updateDrag = useCallback((lngLat, shape) => {
+    const map    = getMap();
+    const origin = dragStart.current;
+    if (!map || !origin) return;
+    const end = [lngLat.lng, lngLat.lat];
+
+    if (shape === "rectangle") {
+      const ring = [origin, [end[0], origin[1]], end, [origin[0], end[1]], origin];
+      setSourceData(map, [
+        { type: "Feature", geometry: { type: "Polygon", coordinates: [ring] } },
+        { type: "Feature", geometry: { type: "Point", coordinates: origin } },
+        { type: "Feature", geometry: { type: "Point", coordinates: end } },
+      ]);
+    } else if (shape === "circle") {
+      const dist = turf.distance(turf.point(origin), turf.point(end), { units: "kilometers" });
+      if (dist < 0.001) return;
+      const circle = turf.circle(origin, dist, { steps: 64, units: "kilometers" });
+      setSourceData(map, [
+        circle,
+        { type: "Feature", geometry: { type: "Point", coordinates: origin } },
+      ]);
+    }
+  }, []);
+
+  // ── Rectangle / Circle: drag finish (mouseup) ─────────────────────────────
+  const finishDrag = useCallback((lngLat, shape) => {
+    const map    = getMap();
+    const origin = dragStart.current;
+    if (!map || !origin) return;
+    const end = [lngLat.lng, lngLat.lat];
+
+    let feature;
+
+    if (shape === "rectangle") {
+      const dx = Math.abs(origin[0] - end[0]);
+      const dy = Math.abs(origin[1] - end[1]);
+      if (dx < 0.0001 || dy < 0.0001) { map.dragPan.enable(); return; }
+      const ring = [origin, [end[0], origin[1]], end, [origin[0], end[1]], origin];
+      feature = {
+        type: "Feature",
+        properties: { shapeType: "rectangle" },
+        geometry: { type: "Polygon", coordinates: [ring] },
+      };
+    } else if (shape === "circle") {
+      const dist = turf.distance(turf.point(origin), turf.point(end), { units: "kilometers" });
+      if (dist < 0.001) { map.dragPan.enable(); return; }
+      feature = turf.circle(origin, dist, { steps: 64, units: "kilometers" });
+      feature.properties = {
+        ...(feature.properties ?? {}),
+        shapeType: "circle",
+        center: origin,
+        radiusKm: parseFloat(dist.toFixed(4)),
+      };
+    }
+
+    if (!feature) return;
+    const bbox = turf.bbox(feature);
+    setSourceData(map, [feature]);
+    map.getCanvas().style.cursor = "";
+    setDrawMode(false);
+    dragStart.current = null;
+    setAoi({ feature, bbox, shapeType: shape });
+  }, [setDrawMode, setAoi]);
+
+  // ── Cancel draw ────────────────────────────────────────────────────────────
   const cancelDraw = useCallback(() => {
     const map = getMap();
     if (!map) return;
+    map.dragPan.enable();
     tempPoints.current = [];
+    dragStart.current  = null;
     map.getCanvas().style.cursor = "";
     setDrawMode(false);
     setSourceData(map, []);
   }, [setDrawMode]);
 
+  // ── Clear AOI ──────────────────────────────────────────────────────────────
   const clearAOI = useCallback(() => {
     const map = getMap();
     if (map) setSourceData(map, []);
@@ -122,17 +206,39 @@ export default function useAOI() {
     setAoi(null);
   }, [setAoi]);
 
+  // ── Measurements ──────────────────────────────────────────────────────────
   const getMeasurements = useCallback((feature) => {
     if (!feature) return null;
-    const area = turf.area(feature);
-    const perimeter =
-      turf.length(turf.polygonToLine(feature), { units: "kilometers" }) * 1000;
+    const area      = turf.area(feature);
+    const perimeter = turf.length(turf.polygonToLine(feature), { units: "kilometers" }) * 1000;
     return {
-      area_m2: Math.round(area),
-      area_ha: (area / 10000).toFixed(2),
+      area_m2:     Math.round(area),
+      area_ha:     (area / 10000).toFixed(2),
       perimeter_m: Math.round(perimeter),
     };
   }, []);
 
-  return { startDraw, addPoint, finishDraw, cancelDraw, clearAOI, getMeasurements };
+  // ── Load a previously-saved AOI onto the map ──────────────────────────────
+  const loadAOI = useCallback(({ feature, bbox, shapeType }) => {
+    const map = getMap();
+    if (!map) return;
+    const apply = () => {
+      ensureSources(map);
+      setSourceData(map, [feature]);
+      setAoi({ feature, bbox, shapeType: shapeType ?? "polygon" });
+      // Fly to AOI bounds
+      map.fitBounds(
+        [[bbox[0], bbox[1]], [bbox[2], bbox[3]]],
+        { padding: 60, duration: 900, maxZoom: 18 }
+      );
+    };
+    if (map.isStyleLoaded()) apply();
+    else map.once("style.load", apply);
+  }, [setAoi]);
+
+  return {
+    startDraw, addPoint, finishDraw,
+    startDrag, updateDrag, finishDrag,
+    cancelDraw, clearAOI, getMeasurements, loadAOI,
+  };
 }

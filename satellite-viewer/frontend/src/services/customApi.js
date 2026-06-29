@@ -10,6 +10,15 @@ export async function triggerDetection({ cogUrl, bbox }) {
   return res.json(); // { task_id, status }
 }
 
+export async function triggerDetectionFromImage(imageBlob, bbox) {
+  const form = new FormData();
+  form.append("image", imageBlob, "aoi.png");
+  form.append("bbox", JSON.stringify(bbox));
+  const res = await fetch(`${BASE}/detection/run-from-image`, { method: "POST", body: form });
+  if (!res.ok) throw new Error(`Detection trigger failed: ${res.status}`);
+  return res.json();
+}
+
 export async function getTaskStatus(taskId) {
   const res = await fetch(`${BASE}/tasks/${taskId}`);
   if (!res.ok) throw new Error(`Task status failed: ${res.status}`);

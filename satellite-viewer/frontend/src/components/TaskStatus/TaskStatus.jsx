@@ -1,11 +1,12 @@
 import React from "react";
 import useMapStore from "../../store/mapStore";
+import { IconSatellite } from "../ui/icons";
 
 const STATUS_COLOR = {
-  queued: "#f57c00",
-  running: "#1a73e8",
-  done: "#2e7d32",
-  error: "#c62828",
+  queued: "#888",
+  running: "#444",
+  done: "#222",
+  error: "#555",
 };
 
 const STATUS_LABEL = {
@@ -46,7 +47,10 @@ export default function TaskStatus() {
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
             <span style={{ fontSize: 11, color: "#666" }}>
-              {task.type === "detection" ? "🛰 AI Detection" : "📦 Task"}
+              <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                {task.type === "detection" && <IconSatellite size={11} />}
+                {task.type === "detection" ? "AI Detection" : "Task"}
+              </span>
             </span>
             <span style={{ fontSize: 11, color: STATUS_COLOR[task.status], fontWeight: 600 }}>
               {STATUS_LABEL[task.status] || task.status}

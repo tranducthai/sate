@@ -29,6 +29,8 @@ services:
     build: ./stac-fastapi
     environment:
       - POSTGRES_HOST=pgstac
+      - POSTGRES_HOST_READER=pgstac
+      - POSTGRES_HOST_WRITER=pgstac
       - POSTGRES_DBNAME=stac
       - POSTGRES_USER=postgres
       - POSTGRES_PASS=password

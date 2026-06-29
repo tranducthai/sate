@@ -1,9 +1,11 @@
 import uuid
-from fastapi import APIRouter, HTTPException
+import json
+import base64
+from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from pydantic import BaseModel
 
 from app.cache.redis_client import cache_get, cache_set
-from app.workers.ai_worker import run_detection
+from app.workers.ai_worker import run_detection, run_detection_from_image
 
 router = APIRouter(tags=["Detection"])
 
@@ -22,6 +24,26 @@ async def trigger_detection(req: DetectionRequest):
 
     run_detection.apply_async(
         args=[task_id, req.cog_url, req.bbox],
+        task_id=task_id,
+        queue="detection",
+    )
+
+    return {"task_id": task_id, "status": "queued"}
+
+
+@router.post("/detection/run-from-image")
+async def trigger_detection_from_image(
+    image: UploadFile = File(...),
+    bbox: str = Form(...),   # JSON "[west, south, east, north]"
+):
+    task_id = str(uuid.uuid4())
+    image_bytes = await image.read()
+    bbox_list = json.loads(bbox)
+
+    await cache_set(f"status:{task_id}", {"status": "queued"}, ttl=3600)
+
+    run_detection_from_image.apply_async(
+        args=[task_id, base64.b64encode(image_bytes).decode(), bbox_list],
         task_id=task_id,
         queue="detection",
     )

@@ -2,89 +2,48 @@ import { useCallback } from "react";
 import useMapStore from "../store/mapStore";
 import { buildTileUrl } from "../services/titilerApi";
 
-const rasterStyle = (tiles, attribution) => ({
+const rasterStyle = (tiles, attribution, maxzoom = 19) => ({
   version: 8,
-  sources: { base: { type: "raster", tiles, tileSize: 256, attribution } },
+  sources: { base: { type: "raster", tiles, tileSize: 256, attribution, maxzoom } },
   layers: [{ id: "base", type: "raster", source: "base" }],
 });
 
-const MAPTILER_KEY = import.meta.env.VITE_MAPTILER_KEY || "";
+export const DEFAULT_TILES   = ["https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"];
+export const TERRAIN_TILES   = [
+  "https://a.tile.opentopomap.org/{z}/{x}/{y}.png",
+  "https://b.tile.opentopomap.org/{z}/{x}/{y}.png",
+  "https://c.tile.opentopomap.org/{z}/{x}/{y}.png",
+];
+export const SATELLITE_TILES = ["https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"];
 
 export const BASE_LAYERS = {
-  // Mặc định — nền xám, không màu
-  carto_light: {
-    id: "carto_light",
-    label: "Nền xám (mặc định)",
-    style: rasterStyle(
-      ["https://basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}.png"],
-      "© CARTO © OpenStreetMap"
-    ),
+  default: {
+    id: "default",
+    label: "Mặc định",
+    maxZoom: 22,
+    style: rasterStyle(DEFAULT_TILES, "© Google"),
   },
-
-  // Google Maps
-  google_road: {
-    id: "google_road",
-    label: "Google Maps (đường phố)",
-    style: rasterStyle(
-      ["https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}"],
-      "© Google"
-    ),
+  terrain: {
+    id: "terrain",
+    label: "Terrain",
+    maxZoom: 17,
+    style: rasterStyle(TERRAIN_TILES, "© OpenTopoMap | © OSM contributors", 17),
   },
-  google_satellite: {
-    id: "google_satellite",
-    label: "Google Satellite",
-    style: rasterStyle(
-      ["https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}"],
-      "© Google"
-    ),
-  },
-  google_hybrid: {
-    id: "google_hybrid",
-    label: "Google Hybrid (ảnh + đường)",
-    style: rasterStyle(
-      ["https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"],
-      "© Google"
-    ),
-  },
-
-  // ESRI (backup nếu Google bị block)
-  esri_satellite: {
-    id: "esri_satellite",
-    label: "ESRI Satellite",
-    style: rasterStyle(
-      ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
-      "© Esri, Maxar"
-    ),
-  },
-
-  // OSM
-  osm: {
-    id: "osm",
-    label: "OSM Standard",
-    style: rasterStyle(
-      ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      "© OpenStreetMap contributors"
-    ),
-  },
-
-  // MapTiler (cần key)
-  maptiler_satellite: {
-    id: "maptiler_satellite",
-    label: "MapTiler Satellite (cần key)",
-    style: () => `https://api.maptiler.com/maps/satellite/style.json?key=${MAPTILER_KEY}`,
+  satellite: {
+    id: "satellite",
+    label: "Vệ tinh",
+    maxZoom: 22,
+    style: rasterStyle(SATELLITE_TILES, "© Google"),
   },
 };
 
-// Đọc mapRef trực tiếp từ store — tránh stale closure
 const getMap = () => useMapStore.getState().mapRef;
 
-// Thứ tự ưu tiên asset Sentinel-2 từ Element84 v1
 function getCOGUrl(assets) {
   const keys = ["visual", "TCI", "true-color", "overview"];
   for (const k of keys) {
     if (assets?.[k]?.href) return { href: assets[k].href, isVisual: true };
   }
-  // Fallback: band đơn
   const fallback = assets?.["B04"] || assets?.["red"] || Object.values(assets || {})[0];
   return fallback?.href ? { href: fallback.href, isVisual: false } : null;
 }
@@ -105,7 +64,14 @@ export default function useMapLayers() {
       }
 
       const layerId = `sentinel-${stacItem.id}`;
-      if (map.getSource(layerId)) return; // đã có rồi
+      if (map.getSource(layerId)) {
+        // Already on map — fly to it if bbox available
+        if (stacItem.bbox) {
+          const [west, south, east, north] = stacItem.bbox;
+          map.fitBounds([[west, south], [east, north]], { padding: 40, duration: 1200, maxZoom: 13 });
+        }
+        return;
+      }
 
       const tileUrl = buildTileUrl(cogAsset.href, { isVisual: cogAsset.isVisual });
 
@@ -122,11 +88,38 @@ export default function useMapLayers() {
         paint: { "raster-opacity": 0.9 },
       });
 
+      // Blue footprint border for the Sentinel-2 scene
+      const footprint = stacItem.geometry || (stacItem.bbox ? {
+        type: "Polygon",
+        coordinates: [[
+          [stacItem.bbox[0], stacItem.bbox[1]],
+          [stacItem.bbox[2], stacItem.bbox[1]],
+          [stacItem.bbox[2], stacItem.bbox[3]],
+          [stacItem.bbox[0], stacItem.bbox[3]],
+          [stacItem.bbox[0], stacItem.bbox[1]],
+        ]],
+      } : null);
+      if (footprint) {
+        map.addSource(`${layerId}-fp`, { type: "geojson", data: { type: "Feature", geometry: footprint, properties: {} } });
+        map.addLayer({
+          id: `${layerId}-fp`,
+          type: "line",
+          source: `${layerId}-fp`,
+          paint: { "line-color": "#0066ff", "line-width": 1.5, "line-dasharray": [6, 3], "line-opacity": 0.8 },
+        });
+      }
+
+      if (stacItem.bbox) {
+        const [west, south, east, north] = stacItem.bbox;
+        map.fitBounds([[west, south], [east, north]], { padding: 40, duration: 1200, maxZoom: 13 });
+      }
+
       addSatelliteLayer({
         id: layerId,
         label: stacItem.id,
         visible: true,
         cogUrl: cogAsset.href,
+        isVisual: cogAsset.isVisual,
         datetime: stacItem.properties?.datetime,
       });
     },
@@ -137,7 +130,9 @@ export default function useMapLayers() {
     (layerId) => {
       const map = getMap();
       if (!map) return;
-      if (map.getLayer(layerId)) map.removeLayer(layerId);
+      if (map.getLayer(`${layerId}-fp`))  map.removeLayer(`${layerId}-fp`);
+      if (map.getSource(`${layerId}-fp`)) map.removeSource(`${layerId}-fp`);
+      if (map.getLayer(layerId))  map.removeLayer(layerId);
       if (map.getSource(layerId)) map.removeSource(layerId);
       removeSatelliteLayer(layerId);
     },
@@ -149,7 +144,9 @@ export default function useMapLayers() {
       const map = getMap();
       if (!map || !map.getLayer(layerId)) return;
       const current = map.getLayoutProperty(layerId, "visibility");
-      map.setLayoutProperty(layerId, "visibility", current === "none" ? "visible" : "none");
+      const next = current === "none" ? "visible" : "none";
+      map.setLayoutProperty(layerId, "visibility", next);
+      if (map.getLayer(`${layerId}-fp`)) map.setLayoutProperty(`${layerId}-fp`, "visibility", next);
       toggleSatelliteLayer(layerId);
     },
     [toggleSatelliteLayer]

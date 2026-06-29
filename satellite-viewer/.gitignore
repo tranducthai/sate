@@ -1,0 +1,129 @@
+# ========================
+# Python
+# ========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.whl
+.installed.cfg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.env.local
+
+# pytest / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# mypy / ruff / pyright
+.mypy_cache/
+.ruff_cache/
+.pyright/
+
+# ========================
+# Environment & Secrets
+# ========================
+.env
+*.env
+.env.*
+!.env.example
+
+# ========================
+# Node / Frontend
+# ========================
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/dist-ssr/
+frontend/*.local
+
+# ========================
+# Docker & Volumes
+# ========================
+pgstac_data/
+redis_data/
+*.pid
+
+# ========================
+# AI / ML Models
+# ========================
+*.pt
+*.pth
+*.onnx
+*.tflite
+runs/
+yolov8*/
+
+# ========================
+# GDAL / Raster
+# ========================
+*.tif
+*.tiff
+*.geotiff
+*.img
+*.vrt
+*.ovr
+
+# ========================
+# GeoData / Outputs
+# ========================
+*.geojson
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+
+# ========================
+# Logs
+# ========================
+*.log
+logs/
+celery*.log
+
+# ========================
+# OS & Editor
+# ========================
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ========================
+# Temp / Scratch
+# ========================
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig
+
+# ========================
+# Jupyter
+# ========================
+.ipynb_checkpoints/
+*.ipynb

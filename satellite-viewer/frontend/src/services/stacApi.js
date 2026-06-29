@@ -1,31 +1,45 @@
-const BASE = import.meta.env.VITE_STAC_API || "/stac";
-// Also allow direct queries to Element84 public catalog
-const ELEMENT84 = "https://earth-search.aws.element84.com/v1";
+const CUSTOM_API = import.meta.env.VITE_CUSTOM_API || "/api";
+const ELEMENT84  = "https://earth-search.aws.element84.com/v1";
 
-export async function searchSTAC({ bbox, datetime, collection = "sentinel-2-l2a", cloudCoverMax = 20, limit = 10 }) {
-  const payload = {
+// Build CQL2-JSON filter payload (compatible with both local stac-fastapi and Element84)
+function buildPayload({ bbox, datetime, collection, cloudCoverMax, limit }) {
+  return {
     collections: [collection],
     bbox,
     datetime,
-    query: { "eo:cloud_cover": { lt: cloudCoverMax } },
+    filter: {
+      op:   "lte",
+      args: [{ property: "eo:cloud_cover" }, cloudCoverMax],
+    },
+    "filter-lang": "cql2-json",
     limit,
-    sortby: [{ field: "datetime", direction: "desc" }],
   };
+}
 
-  // Try local backend first (caches results), fall back to Element84
+export async function searchSTAC({
+  bbox,
+  datetime,
+  collection = "sentinel-2-l2a",
+  cloudCoverMax = 20,
+  limit = 10,
+} = {}) {
+  const payload = buildPayload({ bbox, datetime, collection, cloudCoverMax, limit });
+
+  // Primary: backend proxy → local PgSTAC (with Element84 fallback inside the proxy)
   try {
-    const res = await fetch(`${import.meta.env.VITE_CUSTOM_API || "/api"}/aoi/query`, {
-      method: "POST",
+    const res = await fetch(`${CUSTOM_API}/stac/search`, {
+      method:  "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ bbox, datetime, collection, cloud_cover_max: cloudCoverMax, limit }),
+      body:    JSON.stringify(payload),
     });
     if (res.ok) return res.json();
   } catch (_) {}
 
+  // Last resort: Element84 directly (dev without backend)
   const res = await fetch(`${ELEMENT84}/search`, {
-    method: "POST",
+    method:  "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    body:    JSON.stringify(payload),
   });
   if (!res.ok) throw new Error(`STAC search failed: ${res.status}`);
   return res.json();
@@ -38,7 +52,6 @@ export async function getSTACItem(collection, itemId) {
 }
 
 export function getCOGUrl(item, band = "visual") {
-  // Prefer visual (TCI) asset, fall back to B04
   const asset = item.assets?.[band] || item.assets?.["B04"] || Object.values(item.assets)[0];
   return asset?.href || null;
 }
